@@ -1,0 +1,63 @@
+openapi: 3.0.1
+info:
+  title: LockReasonAI Inbound Webhook API
+  description: API for receiving transaction lock reasons for analysis.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+paths:
+  /v1/analyze:
+    post:
+      summary: Submit a lock reason for analysis
+      operationId: analyzeLockReason
+      requestBody:
+        description: The analysis request payload
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalysisRequest'
+      responses:
+        '202':
+          description: Accepted. The request has been accepted for processing.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  correlationId:
+                    type: string
+                    format: uuid
+                    description: The unique ID for tracking this request.
+        '400':
+          description: Bad Request. The request payload is invalid.
+
+components:
+  schemas:
+    AnalysisRequest:
+      type: object
+      required:
+        - correlationId
+        - rawText
+        - platform
+        - timestamp
+      properties:
+        correlationId:
+          type: string
+          format: uuid
+          description: Unique ID for tracking the request.
+        rawText:
+          type: string
+          description: The original, unaltered text reason for the lock.
+        platform:
+          type: string
+          enum: [TEAMS, SLACK, PIPEFY, UNKNOWN]
+          description: The originating platform.
+        customerId:
+          type: string
+          description: The identifier for the customer (optional).
+        timestamp:
+          type: string
+          format: date-time
+          description: The ISO8601 timestamp of the event.

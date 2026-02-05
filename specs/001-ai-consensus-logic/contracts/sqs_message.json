@@ -1,0 +1,48 @@
+{
+  "description": "Message format for forwarding a case to the human review queue (SQS).",
+  "type": "object",
+  "required": [
+    "correlationId",
+    "reasonForEscalation",
+    "agentResponses"
+  ],
+  "properties": {
+    "correlationId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "The unique ID of the original analysis request."
+    },
+    "reasonForEscalation": {
+      "type": "string",
+      "enum": [
+        "AGENT_DIVERGENCE",
+        "AGENT_DOUBT",
+        "AGENT_TIMEOUT",
+        "AGENT_ERROR",
+        "MALFORMED_RESPONSE"
+      ],
+      "description": "The high-level reason why the case requires human review."
+    },
+    "originalRequest": {
+      "$ref": "./openapi.yaml#/components/schemas/AnalysisRequest",
+      "description": "The full, original inbound request data."
+    },
+    "agentResponses": {
+      "type": "array",
+      "description": "A list containing the full, unaltered response from each AI agent.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string",
+            "description": "Identifier for the AI agent (e.g., 'GEMINI', 'COPILOT')."
+          },
+          "response": {
+            "$ref": "../../data-model.md#3-agentresponse",
+            "description": "The actual response from the agent."
+          }
+        }
+      }
+    }
+  }
+}
